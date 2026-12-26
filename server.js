@@ -49,6 +49,36 @@ app.get('/dashboard', (req, res) => {
   res.send('<h1>Dashboard ERP Tambak</h1><p>Selamat datang, admin!</p>');
 });
 
+app.get('/kolam', async (req, res) => {
+  if (!(req.headers.cookie || '').includes('login=1')) return res.redirect('/login');
+  await pool.query(`CREATE TABLE IF NOT EXISTS kolam (
+    id SERIAL PRIMARY KEY, nama TEXT, luas TEXT, tanggal_tebar DATE, jumlah_benur INT)`);
+  const { rows } = await pool.query('SELECT * FROM kolam ORDER BY id DESC');
+  const daftar = rows.map(k =>
+    `<li><b>${k.nama}</b> - ${k.luas} m2, tebar ${k.tanggal_tebar ? new Date(k.tanggal_tebar).toLocaleDateString('id-ID') : '-'}, ${k.jumlah_benur} benur</li>`
+  ).join('') || '<li>Belum ada kolam</li>';
+  res.send(`<meta name="viewport" content="width=device-width,initial-scale=1">
+  <div style="font-family:sans-serif;max-width:420px;margin:30px auto;padding:20px">
+  <h2>Data Kolam</h2><ul>${daftar}</ul><h3>Tambah Kolam</h3>
+  <form method="POST" action="/kolam">
+  <input name="nama" placeholder="Nama kolam, contoh Kolam A1" required style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">
+  <input name="luas" placeholder="Luas (m2)" required style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">
+  <label>Tanggal tebar</label>
+  <input name="tanggal_tebar" type="date" required style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">
+  <input name="jumlah_benur" type="number" placeholder="Jumlah benur" required style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">
+  <button style="width:100%;padding:12px;background:#0a7d4f;color:#fff;border:0;border-radius:8px">Simpan Kolam</button>
+  </form></div>`);
+});
+
+app.post('/kolam', async (req, res) => {
+  if (!(req.headers.cookie || '').includes('login=1')) return res.redirect('/login');
+  const { nama, luas, tanggal_tebar, jumlah_benur } = req.body;
+  await pool.query(
+    'INSERT INTO kolam (nama, luas, tanggal_tebar, jumlah_benur) VALUES ($1,$2,$3,$4)',
+    [nama, luas, tanggal_tebar, jumlah_benur]);
+  res.redirect('/kolam');
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Jalan di port ' + PORT));
 module.exports = app;
