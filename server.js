@@ -44,9 +44,9 @@ app.post('/login', (req, res) => {
   res.send('Username atau password salah. <a href="/login">Coba lagi</a>');
 });
 
-app.get('/dashboard', (req, res) => {
+app.get('/menu', (req, res) => {
   if (!(req.headers.cookie || '').includes('login=1')) return res.redirect('/login');
-  res.send('<h1>Dashboard ERP Tambak</h1><p>Selamat datang, admin!</p>');
+  res.send('<h1>menu SFR </h1><p>Selamat datang, admin!</p>');
 });
 
 app.get('/kolam', async (req, res) => {
