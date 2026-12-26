@@ -174,6 +174,17 @@ app.get('/perbaiki-pakan', async (req, res) => {
   } catch (e) { res.send('Error: ' + e.message); }
 });
 
+app.get('/menu', (req, res) => {
+  if (!(req.headers.cookie || '').includes('login=1')) return res.redirect('/login');
+  res.send(`<meta name="viewport" content="width=device-width,initial-scale=1">
+  <div style="font-family:sans-serif;max-width:420px;margin:30px auto;padding:20px">
+  <h2>ERP Tambak</h2>
+  <a href="/kolam" style="display:block;padding:16px;margin:10px 0;background:#0a7d4f;color:#fff;text-align:center;border-radius:10px;text-decoration:none">Data Kolam</a>
+  <a href="/pakan2" style="display:block;padding:16px;margin:10px 0;background:#0a7d4f;color:#fff;text-align:center;border-radius:10px;text-decoration:none">Catatan Pakan</a>
+  <a href="/kolam-hapus" style="display:block;padding:16px;margin:10px 0;background:#555;color:#fff;text-align:center;border-radius:10px;text-decoration:none">Hapus Kolam</a>
+  </div>`);
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Jalan di port ' + PORT));
 module.exports = app;
