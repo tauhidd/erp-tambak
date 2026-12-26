@@ -86,6 +86,27 @@ app.get('/perbaiki', async (req, res) => {
   res.send('Berhasil diperbaiki. <a href="/kolam">Balik ke Data Kolam</a>');
 });
 
+app.get('/kolam-hapus', async (req, res) => {
+  if (!(req.headers.cookie || '').includes('login=1')) return res.redirect('/login');
+  const { rows } = await pool.query('SELECT * FROM kolam ORDER BY id DESC');
+  const daftar = rows.map(k =>
+    `<div style="display:flex;justify-content:space-between;margin:10px 0">
+     <span><b>${k.nama}</b></span>
+     <form method="POST" action="/kolam-hapus/${k.id}" onsubmit="return confirm('Hapus ${k.nama}?')">
+     <button style="background:#c0392b;color:#fff;border:0;padding:8px 14px;border-radius:8px">Hapus</button>
+     </form></div>`).join('');
+  res.send(`<meta name="viewport" content="width=device-width,initial-scale=1">
+  <div style="font-family:sans-serif;max-width:420px;margin:30px auto;padding:20px">
+  <h2>Hapus Kolam</h2>${daftar}
+  <p><a href="/kolam">Balik ke Data Kolam</a></p></div>`);
+});
+
+app.post('/kolam-hapus/:id', async (req, res) => {
+  if (!(req.headers.cookie || '').includes('login=1')) return res.redirect('/login');
+  await pool.query('DELETE FROM kolam WHERE id=$1', [req.params.id]);
+  res.redirect('/kolam-hapus');
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Jalan di port ' + PORT));
 module.exports = app;
