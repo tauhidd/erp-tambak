@@ -79,6 +79,13 @@ app.post('/kolam', async (req, res) => {
   res.redirect('/kolam');
 });
 
+app.get('/perbaiki', async (req, res) => {
+  await pool.query('ALTER TABLE kolam ADD COLUMN IF NOT EXISTS luas TEXT');
+  await pool.query('ALTER TABLE kolam ADD COLUMN IF NOT EXISTS tanggal_tebar DATE');
+  await pool.query('ALTER TABLE kolam ADD COLUMN IF NOT EXISTS jumlah_benur INT');
+  res.send('Berhasil diperbaiki. <a href="/kolam">Balik ke Data Kolam</a>');
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Jalan di port ' + PORT));
 module.exports = app;
