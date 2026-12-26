@@ -165,6 +165,15 @@ app.get('/pakan2', async (req, res) => {
   } catch (e) { res.send('Error: ' + e.message); }
 });
 
+app.get('/perbaiki-pakan', async (req, res) => {
+  try {
+    await pool.query('DROP TABLE IF EXISTS pakan');
+    await pool.query(`CREATE TABLE pakan (
+      id SERIAL PRIMARY KEY, kolam_id INT, tanggal DATE, jumlah_kg NUMERIC, jenis TEXT)`);
+    res.redirect('/pakan2');
+  } catch (e) { res.send('Error: ' + e.message); }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Jalan di port ' + PORT));
 module.exports = app;
