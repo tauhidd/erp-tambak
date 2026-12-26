@@ -140,6 +140,31 @@ app.post('/pakan', async (req, res) => {
   res.redirect('/pakan');
 });
 
+app.get('/pakan2', async (req, res) => {
+  try {
+    if (!(req.headers.cookie || '').includes('login=1')) return res.redirect('/login');
+    await pool.query(`CREATE TABLE IF NOT EXISTS pakan (
+      id SERIAL PRIMARY KEY, kolam_id INT, tanggal DATE, jumlah_kg NUMERIC, jenis TEXT)`);
+    const kolam = (await pool.query('SELECT * FROM kolam ORDER BY nama')).rows;
+    const pilihan = kolam.map(k => `<option value="${k.id}">${k.nama}</option>`).join('');
+    const { rows } = await pool.query(
+      `SELECT p.*, k.nama FROM pakan p LEFT JOIN kolam k ON k.id=p.kolam_id ORDER BY p.tanggal DESC, p.id DESC`);
+    const daftar = rows.map(p =>
+      `<li>${p.tanggal} - <b>${p.nama}</b>: ${p.jumlah_kg} kg ${p.jenis || ''}</li>`
+    ).join('') || '<li>Belum ada catatan pakan</li>';
+    res.send(`<meta name="viewport" content="width=device-width,initial-scale=1">
+    <div style="font-family:sans-serif;max-width:420px;margin:30px auto;padding:20px">
+    <h2>Catatan Pakan</h2><ul>${daftar}</ul><h3>Tambah Pakan</h3>
+    <form method="POST" action="/pakan">
+    <select name="kolam_id" required style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">${pilihan}</select>
+    <input name="tanggal" type="date" required style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">
+    <input name="jumlah_kg" type="number" step="0.1" placeholder="Jumlah pakan (kg)" required style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">
+    <input name="jenis" placeholder="Jenis pakan, contoh 781" style="width:100%;padding:12px;margin:5px 0;box-sizing:border-box">
+    <button style="width:100%;padding:12px;background:#0a7d4f;color:#fff;border:0;border-radius:8px">Simpan Pakan</button>
+    </form></div>`);
+  } catch (e) { res.send('Error: ' + e.message); }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Jalan di port ' + PORT));
 module.exports = app;
