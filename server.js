@@ -44,7 +44,7 @@ app.post('/login', (req, res) => {
   res.send('Username atau password salah. <a href="/login">Coba lagi</a>');
 });
 
-app.get('/menu', (req, res) => {
+app.get('/dashboard', (req, res) => {
   if (!(req.headers.cookie || '').includes('login=1')) return res.redirect('/login');
   res.send('<h1>menu SFR </h1><p>Selamat datang, admin!</p>');
 });
@@ -174,7 +174,7 @@ app.get('/perbaiki-pakan', async (req, res) => {
   } catch (e) { res.send('Error: ' + e.message); }
 });
 
-app.get('/menu', (req, res) => {
+app.get('/dashboard', (req, res) => {
   if (!(req.headers.cookie || '').includes('login=1')) return res.redirect('/login');
   res.send(`<meta name="viewport" content="width=device-width,initial-scale=1">
   <div style="font-family:sans-serif;max-width:420px;margin:30px auto;padding:20px">
